@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.6">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\BuildingBlocks\Condo.BuildingBlocks.Authentication\Condo.BuildingBlocks.Authentication.csproj" />
+		<ProjectReference Include="..\..\BuildingBlocks\Condo.BuildingBlocks.Infrastructure\Condo.BuildingBlocks.Infrastructure.csproj" />
+		<ProjectReference Include="..\..\BuildingBlocks\Condo.BuildingBlocks.Observability\Condo.BuildingBlocks.Observability.csproj" />
+		<ProjectReference Include="..\..\Modules\Property\Condo.Modules.Property.Application\Condo.Modules.Property.Application.csproj" />
+		<ProjectReference Include="..\..\Modules\Property\Condo.Modules.Property.Contracts\Condo.Modules.Property.Contracts.csproj" />
+		<ProjectReference Include="..\..\Modules\Property\Condo.Modules.Property.Infrastructure\Condo.Modules.Property.Infrastructure.csproj" />
+		<ProjectReference Include="..\..\Modules\Property\Condo.Modules.Property.Persistence\Condo.Modules.Property.Persistence.csproj" />
+		<ProjectReference Include="..\..\Modules\Identity\Condo.Modules.Identity.Application\Condo.Modules.Identity.Application.csproj" />
+		<ProjectReference Include="..\..\Modules\Identity\Condo.Modules.Identity.Contracts\Condo.Modules.Identity.Contracts.csproj" />
+		<ProjectReference Include="..\..\Modules\Identity\Condo.Modules.Identity.Infrastructure\Condo.Modules.Identity.Infrastructure.csproj" />
+		<ProjectReference Include="..\..\Modules\Identity\Condo.Modules.Identity.Persistence\Condo.Modules.Identity.Persistence.csproj" />
+		<ProjectReference Include="..\..\Modules\ExpenseAllocation\Condo.Modules.ExpenseAllocation.Infrastructure\Condo.Modules.ExpenseAllocation.Infrastructure.csproj" />
+			<ProjectReference Include="..\..\Modules\Finance\Condo.Modules.Finance.Infrastructure\Condo.Modules.Finance.Infrastructure.csproj" />
+			<ProjectReference Include="..\..\Modules\Finance\Condo.Modules.Finance.Application\Condo.Modules.Finance.Application.csproj" />
+			<ProjectReference Include="..\..\Modules\Finance\Condo.Modules.Finance.Contracts\Condo.Modules.Finance.Contracts.csproj" />
+			<ProjectReference Include="..\..\Modules\Finance\Condo.Modules.Finance.Persistence\Condo.Modules.Finance.Persistence.csproj" />
+	</ItemGroup>
+
+</Project>

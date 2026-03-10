@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Condo.Modules.ExpenseAllocation.Application/Condo.Modules.ExpenseAllocation.Application.csproj" />
+    <ProjectReference Include="../Condo.Modules.ExpenseAllocation.Contracts/Condo.Modules.ExpenseAllocation.Contracts.csproj" />
+    <ProjectReference Include="../Condo.Modules.ExpenseAllocation.Persistence/Condo.Modules.ExpenseAllocation.Persistence.csproj" />
+  </ItemGroup>
+</Project>

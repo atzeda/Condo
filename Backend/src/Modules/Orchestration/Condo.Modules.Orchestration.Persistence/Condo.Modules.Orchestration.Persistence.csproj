@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Condo.Modules.Orchestration.Application/Condo.Modules.Orchestration.Application.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Condo.BuildingBlocks.Persistence/Condo.BuildingBlocks.Persistence.csproj" />
+  </ItemGroup>
+</Project>

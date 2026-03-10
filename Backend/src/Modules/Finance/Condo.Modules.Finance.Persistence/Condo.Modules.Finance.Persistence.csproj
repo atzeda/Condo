@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Condo.Modules.Finance.Application\Condo.Modules.Finance.Application.csproj" />
+		<ProjectReference Include="..\Condo.Modules.Finance.Domain\Condo.Modules.Finance.Domain.csproj" />
+		<ProjectReference Include="..\Condo.Modules.Finance.Domain\Condo.Modules.Finance.Domain.csproj" />
+	</ItemGroup>
+	
+</Project>
