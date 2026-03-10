@@ -2,8 +2,6 @@
 
 This document explains how to clone the CondoHub backend, configure it, and run it locally (including using Docker).  It is intended for a developer who is setting up the project on a new machine.
 
----
-
 ## Architecture Justification
 
 The project is a **modular monolith** (monolith with modules) that follows **Clean Architecture** and **Domain-Driven Design (DDD)** principles, designed for future transition to microservices. It doesn't have the classic layered architecture (Presentation → Service → Repository → DB) because this can lead to "anemic domain models" where business logic leaks into services instead of staying in the Domain.
@@ -24,8 +22,6 @@ It's a monorepo to share shared building blocks (e.g., Domain, Application abstr
 - **Robustness**: High availability with partition replication, ordered delivery, data retention.
 
 The project is built for scalability: modules can split into services, with Kafka connecting the events. The classic layered architecture wouldn't fit this distributed, event-based model—it would make transition harder and leak business logic. Instead, this structure keeps the Domain pure and layers loosely coupled, ready for microservices.
-
----
 
 ## Repository Structure (Monorepo)
 
@@ -55,16 +51,14 @@ CondosHub/
 - **Docker Compose** at repo root orchestrates shared services (Postgres, Redis, Kafka) for  entire monorepo.
 - **Docs** at repo root cover the whole project; backend-specific setup is in this file.
 
----
+### Tools
 
 1. **Operating System**: Windows 10/11, macOS or Linux (instructions mainly use PowerShell/Unix shell).  Adjust commands accordingly.
 2. **Git** installed and available on `PATH`.
-3. **.NET SDK 8.0** (or the version specified in `Directory.Build.props`) – download from https://dotnet.microsoft.com.
+3. **.NET SDK 9.0** (or the version specified in `Directory.Build.props`) – download from https://dotnet.microsoft.com.
 4. **Docker Desktop** with containers and compose support enabled.
 5. (Optional) **Visual Studio 2022/2023** or **VS Code** for editing, debugging, and running the solution.
 6. **PostgreSQL client** (`psql`) if you plan to connect outside of Docker.
-
----
 
 ## PowerShell Quick Start
 
@@ -122,9 +116,6 @@ The application will be listening on `http://localhost:52212/swagger/index.html`
 cd ..\..\..\..\
 docker-compose down -v
 ```
-```
-
----
 
 ## Repository Checkout
 
@@ -146,7 +137,6 @@ Several of the YAML files in the repo configure the development environment:
 
 Read them to understand connection strings, ports, and other settings you may need to match.
 
----
 
 ## Building the Solution
 
@@ -167,8 +157,6 @@ dotnet run
 
 The API listens on `http://localhost:52212` (or whatever is set in `appsettings.Development.json`).
 
----
-
 ## Docker-based Development
 
 The repository includes a `docker-compose.yml` at the root which defines the local services used by the application.  By default it starts:
@@ -181,49 +169,52 @@ You can examine the compose file to see port mappings, volume mounts and any env
 1. **Start the environment**:
 
    ```sh
-docker-compose up -d
-```
+   docker-compose up -d
+   ```
 
    If you modify Dockerfiles or the compose configuration run `docker-compose up -d --build` to rebuild the images.
 
 2. **Check container status**:
 
    ```sh
-docker ps
-```
+   docker ps
+   ```
 
    Look for `condo-postgres` and `condo-redis` in the output.
 
 3. **Access the database from the host**:
 
    ```sh
-docker exec -it condo-postgres psql -U condo -d condo
-```
+   docker exec -it condo-postgres psql -U condo -d condo
+   ```
 
    A `psql` prompt indicates connectivity; `\q` quits.  You can also connect with any client (e.g. DBeaver) using `localhost:5432` and credentials from the compose file.
 
 4. **Applying EF Core migrations** – the database must be running first.
+   
+   #### Identity schema
+      ```sh
+      dotnet ef migrations add InitialIdentitySchema \
+         --project src/Modules/Identity/Condo.Modules.Identity.Persistence \
+         --startup-project src/Api/Condo.Api
+      ```
+
+   #### Update property database
 
    ```sh
-# identity schema
+   dotnet ef database update \
+      --project src/Modules/Property/Condo.Modules.Property.Persistence \
+      --startup-project src/Api/Condo.Api
+   ```
 
-dotnet ef migrations add InitialIdentitySchema \
-    --project src/Modules/Identity/Condo.Modules.Identity.Persistence \
-    --startup-project src/Api/Condo.Api
+   #### Update identity database explicitly by context
 
-# update property database
-
-dotnet ef database update \
-    --project src/Modules/Property/Condo.Modules.Property.Persistence \
-    --startup-project src/Api/Condo.Api
-
-# update identity database explicitly by context
-
-dotnet ef database update \
-    --context IdentityDbContext \
-    --project src/Modules/Identity/Condo.Modules.Identity.Persistence \
-    --startup-project src/Api/Condo.Api
-```
+   ```sh
+   dotnet ef database update \
+      --context IdentityDbContext \
+      --project src/Modules/Identity/Condo.Modules.Identity.Persistence \
+      --startup-project src/Api/Condo.Api
+   ```
 
    Migrations are stored in the persistence projects; they target the `condo` database by default via connection strings in `appsettings.Development.json`.
 
@@ -232,24 +223,22 @@ dotnet ef database update \
    If you prefer to run the API in a container, the compose file includes a service for the API (you can add one if missing).  Otherwise, run locally:
 
    ```sh
-cd src/Api/Condo.Api
-dotnet run
-```
+   cd src/Api/Condo.Api
+   dotnet run
+   ```
 
    The app will connect to the Dockerized Postgres and Redis using network aliases defined in compose.
 
 6. **Stopping / cleaning up**:
 
    ```sh
-docker-compose down
-```
+   docker-compose down --remove-orphans
+   ```
 
    Use `docker-compose down -v` to also remove volumes (data will be lost).
 
----
 
-The above steps ensure you have a working Docker-based environment; the same commands work on another PC once the repo is cloned and prerequisites installed.
----
+*Note: The above steps ensure you have a working Docker-based environment; the same commands work on another PC once the repo is cloned and prerequisites installed.*
 
 ## Environment Variables and Configuration
 
@@ -288,8 +277,6 @@ curl -X POST http://localhost:52212/api/v1/units/00000000-0000-0000-0000-0000000
 Replace GUID placeholders with actual values returned by the system when creating resources.
 
 You can copy the payloads directly into Swagger "Try it out" windows as well.
-
----
 
 ## Running Tests
 
@@ -365,15 +352,10 @@ dotnet test
 | Integration tests fail to connect | Run `docker-compose up -d` from monorepo root; verify `docker ps` shows `condo-postgres` and `condo-redis` |
 | Database schema errors | Apply migrations: `dotnet ef database update --project <persistence-project>` |
 | Port conflicts | Edit `docker-compose.yml` to use different ports; update `appsettings.Development.json` connection strings accordingly |
-```
-
----
 
 * **dotnet-ef** – the Entity Framework CLI is required to run migrations (`dotnet tool install --global dotnet-ef`).
 * **Postman/HTTPie** – to exercise endpoints.
 * **PgAdmin**, **DBeaver**, or another PostgreSQL GUI/SQL client if you prefer visual database inspection or multi‑database support.
-
----
 
 ## Troubleshooting
 

@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   postgres:
     image: postgres:16
@@ -9,7 +7,9 @@ services:
       POSTGRES_USER: condo
       POSTGRES_PASSWORD: condo
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
+    networks:
+      - condo-network
     volumes:
       - condo-postgres-data:/var/lib/postgresql/data
 
@@ -40,5 +40,25 @@ services:
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
 
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: condo-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: condo@condo.com
+      PGADMIN_DEFAULT_PASSWORD: condo
+    ports:
+      - "127.0.0.1:5051:80"
+    depends_on:
+      - postgres
+    networks:
+      - condo-network
+
 volumes:
   condo-postgres-data:
+
+# Network for all services (so they can communicate by name)
+networks:
+  condo-network:
+    name: condo-network
+    ipam:
+      driver: default

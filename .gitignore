@@ -1,5 +1,54 @@
-.vs/
+# Operating System files (Mac/Windows)
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# C# & APS.NET
 bin/
 obj/
 *.user
 *.suo
+*.swp
+.vs/
+.idea/
+.vscode/
+appsettings.*.local.json
+secrets.json
+*.coverage
+TestResults/
+
+# IDE / Editor files
+.idea/                   # PhpStorm project settings
+*.iml                    # IntelliJ IDEA module files
+.vscode/                 # VSCode settings
+*.swp                    # Vim swap files
+*.swo
+*~                       # Temporary editor files
+tags                     # Exuberant ctags file
+
+# Dependency lock files
+# Commit composer.lock for apps (consistent installs):contentReference[oaicite:2]{index=2} 
+# Ignore composer.lock for libraries (uncomment if this is a library project)
+
+# Environment and config files
+.env                     # Environment variables (credentials, configs)
+.env.*                   # Variations of env files (e.g. .env.local, .env.test)
+!.env.example            # Keep example env file for reference
+
+# Docker environment files
+docker-compose.override.yml   # Local Docker Compose overrides (not for repo)
+.env.docker                  # Example: Docker-specific env file (if used)
+docker/
+
+# Swagger / OpenAPI (generated API docs)
+swagger.json
+swagger.yaml
+openapi.json
+openapi.yaml
+# (If API docs are generated, ignore them; remove these if you version API specs)
+
+# Database dumps / local data
+*.sql                    # SQL dumps (exported databases)
+*.sql.gz                 # Compressed SQL dumps
+*.sqlite*                # SQLite database files
+dump*/                   # Dump folders
