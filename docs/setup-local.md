@@ -4,7 +4,58 @@ This document explains how to clone the CondoHub backend, configure it, and run 
 
 ---
 
-## Prerequisites
+## Architecture Justification
+
+The project is a **modular monolith** (monolith with modules) that follows **Clean Architecture** and **Domain-Driven Design (DDD)** principles, designed for future transition to microservices. It doesn't have the classic layered architecture (Presentation → Service → Repository → DB) because this can lead to "anemic domain models" where business logic leaks into services instead of staying in the Domain.
+
+### Why This Structure (Instead of Classic Service/Repo Layers)
+- **Domain Layer**: Contains entities, value objects, domain events, and business rules. It's the core, without dependencies on external layers (e.g., DB, APIs).
+- **Application Layer**: Handles use cases via commands/queries and handlers. Defines interfaces for external dependencies (repos, messaging), but doesn't implement them.
+- **Infrastructure Layer**: Controllers, messaging adapters, external integrations. Depends on Application.
+- **Persistence Layer**: EF Core repos that implement the interfaces of the Application. Depends on Domain and Application.
+
+This is **CQRS-ready** (commands for writes, queries for reads) and **event-driven**, with an outbox pattern for asynchronous communication. Each module (Property, Finance, etc.) can become a separate service in the future.
+
+### Why Monorepo But With This Structure?
+It's a monorepo to share shared building blocks (e.g., Domain, Application abstractions), but modules are isolated. The structure supports the event-driven architecture with Kafka:
+
+- **Use Case**: Kafka as backbone for asynchronous communication between microservices. Domain events (e.g., expense creation, payment registration) are published and consumed for coordination and eventual consistency.
+- **Patterns**: Event-driven architecture, Publish/Subscribe, asynchronous integration, event replay for recovery.
+- **Robustness**: High availability with partition replication, ordered delivery, data retention.
+
+The project is built for scalability: modules can split into services, with Kafka connecting the events. The classic layered architecture wouldn't fit this distributed, event-based model—it would make transition harder and leak business logic. Instead, this structure keeps the Domain pure and layers loosely coupled, ready for microservices.
+
+---
+
+## Repository Structure (Monorepo)
+
+This is a **monorepo** containing multiple apps and shared resources:
+
+```
+CondosHub/
+├── apps/
+│   ├── backend/          ← C# .NET backend (Condo.sln)
+│   │   ├── src/          (Application layers, modules)
+│   │   ├── tests/        (Unit, integration tests)
+│   │   ├── docs/
+│   │   ├── Condo.sln
+│   │   └── docker-compose.yml (shared services)
+│   └── web/              ← Frontend (React/Vue/etc)
+│       ├── src/
+│       ├── public/
+│       └── package.json
+├── docs/                 ← Repository-level documentation
+├── docker-compose.yml    ← Shared database, cache, messaging infra
+├── README.md
+└── .gitignore
+```
+
+- **Backend** lives in `apps/backend/` with its own `.sln` and independent structure.
+- **Frontend** lives in `apps/web/` with its own build setup.
+- **Docker Compose** at repo root orchestrates shared services (Postgres, Redis, Kafka) for  entire monorepo.
+- **Docs** at repo root cover the whole project; backend-specific setup is in this file.
+
+---
 
 1. **Operating System**: Windows 10/11, macOS or Linux (instructions mainly use PowerShell/Unix shell).  Adjust commands accordingly.
 2. **Git** installed and available on `PATH`.
@@ -23,23 +74,27 @@ Assuming all prerequisites are installed, the following linear PowerShell sequen
 # 0. set working folder where you want the repo
 cd C:\Dev\Projects
 
-# 1. clone and navigate
+# 1. clone and navigate to backend
 git clone https://github.com/<your-org>/CondosHub.git
-cd CondosHub\Backend
+cd CondosHub\apps\backend
 
 # 2. build solution to restore packages
 dotnet build
 
-# 3. start supporting services via Docker
+# 3. start supporting services via Docker (from monorepo root)
+cd ..\..
 docker-compose up -d --build
 
 # 4. verify containers
 docker ps
 
-# 5. connect to postgres to ensure it’s ready
+# 5. connect to postgres to ensure it's ready
 docker exec -it condo-postgres psql -U condo -d condo -c "SELECT 1;"
 
-# 6. create identity migration (one‑time)
+# 6. navigate back to backend
+cd apps\backend
+
+# 7. create identity migration (one‑time)
 dotnet ef migrations add InitialIdentitySchema \
     --project src/Modules/Identity/Condo.Modules.Identity.Persistence \
     --startup-project src/Api/Condo.Api
@@ -60,11 +115,11 @@ cd src\Api\Condo.Api
 dotnet run
 ```
 
-The application will be listening on `http://localhost:5000` (see `appsettings.Development.json` for overrides).  To stop and clean everything:
+The application will be listening on `http://localhost:52212/swagger/index.html` (see `appsettings.Development.json` for overrides).  To stop and clean everything:
 
 ```powershell
 # when finished
-cd ..\..\..\
+cd ..\..\..\..\
 docker-compose down -v
 ```
 ```
@@ -217,15 +272,15 @@ Below are a few example `curl` commands you can run against the local server.  A
 
 ```sh
 # register a new property
-curl -X POST http://localhost:5000/api/v1/properties \
+curl -X POST http://localhost:52212/api/v1/properties \
   -H "Content-Type: application/json" \
   -d '{"buildingId":"00000000-0000-0000-0000-000000000000","name":"Main St"}'
 
 # list units for a property
-curl http://localhost:5000/api/v1/properties/00000000-0000-0000-0000-000000000000/units
+curl http://localhost:52212/api/v1/properties/00000000-0000-0000-0000-000000000000/units
 
 # create a payment (Finance module)
-curl -X POST http://localhost:5000/api/v1/units/00000000-0000-0000-0000-000000000000/payments \
+curl -X POST http://localhost:52212/api/v1/units/00000000-0000-0000-0000-000000000000/payments \
   -H "Content-Type: application/json" \
   -d '{"buildingId":"00000000-0000-0000-0000-000000000000","unitId":"00000000-0000-0000-0000-000000000000","amount":100.00}'
 ```
@@ -236,7 +291,66 @@ You can copy the payloads directly into Swagger "Try it out" windows as well.
 
 ---
 
-## Additional tooling
+## Running Tests
+
+The backend includes unit and integration tests. Run them from `apps/backend/`:
+
+### Unit Tests
+
+```powershell
+cd tests\Condo.Modules.Property.Tests.Unit
+dotnet test
+```
+
+Or run all unit tests at once:
+
+```powershell
+dotnet test
+```
+
+### Integration Tests
+
+Integration tests require Docker services (Postgres, Redis) to be running:
+
+```powershell
+# ensure docker-compose is up (from monorepo root)
+cd C:\Users\ArisTzedakis\source\repos\CondosHub
+docker-compose up -d
+
+# run integration tests from backend
+cd apps\backend
+dotnet test Condo.Api.Tests.Integration
+```
+
+Or run a specific integration test project:
+
+```powershell
+cd tests\Condo.Api.Tests.Integration
+dotnet test
+```
+
+### Test Structure
+
+- **Unit Tests**: `tests/Condo.Modules.*.Tests.Unit/` – test domain logic, application handlers, etc. in isolation (no DB/external services required).
+- **Integration Tests**: `tests/Condo.Api.Tests.Integration/` – test full API endpoints and workflows with real database and services.
+
+### Test Commands
+
+```powershell
+# Run all tests
+dotnet test
+
+# Run specific test project
+dotnet test tests\Condo.Modules.Property.Tests.Unit\Condo.Modules.Property.Tests.Unit.csproj
+
+# Run with verbose output
+dotnet test -v normal
+
+# Run and generate code coverage report
+dotnet test /p:CollectCoverage=true
+```
+
+---
 
 * **dotnet-ef** – the Entity Framework CLI is required to run migrations (`dotnet tool install --global dotnet-ef`).
 * **Postman/HTTPie** – to exercise endpoints.

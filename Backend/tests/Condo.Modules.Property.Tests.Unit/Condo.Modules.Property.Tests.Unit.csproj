@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="../../src/Modules/Property/Condo.Modules.Property.Domain/Condo.Modules.Property.Domain.csproj" />
-    <ProjectReference Include="../../src/Modules/Property/Condo.Modules.Property.Application/Condo.Modules.Property.Application.csproj" />
-  </ItemGroup>
-</Project>
