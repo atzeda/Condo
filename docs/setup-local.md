@@ -141,8 +141,8 @@ The solution file (`Condo.sln`) lives in `Backend/` and contains all the project
 
 Several of the YAML files in the repo configure the development environment:
 
-* `docker-compose.yml` – describes containers used by the system (Postgres, Redis, etc.).
-* `src/Api/Condo.Api/appsettings.Development.json` – local configuration for the API.
+* `docker-compose.yml` at **monorepo root** – describes containers used by the system (Postgres, Redis, Kafka, Zookeeper).
+* `apps/backend/src/Api/Condo.Api/appsettings.Development.json` – local backend API configuration.
 
 Read them to understand connection strings, ports, and other settings you may need to match.
 
@@ -150,9 +150,9 @@ Read them to understand connection strings, ports, and other settings you may ne
 
 ## Building the Solution
 
-From the `Backend` directory run:
+From the `apps/backend` directory run:
 
-```sh
+```powershell
 dotnet build
 ```
 
@@ -160,12 +160,12 @@ This will restore packages and compile every project.  Warnings are okay, errors
 
 ### Running the API locally (no Docker)
 
-```sh
+```powershell
 cd src/Api/Condo.Api
 dotnet run
 ```
 
-The API listens on `http://localhost:5000` (or whatever is set in `appsettings.json`).
+The API listens on `http://localhost:52212` (or whatever is set in `appsettings.Development.json`).
 
 ---
 
@@ -293,61 +293,78 @@ You can copy the payloads directly into Swagger "Try it out" windows as well.
 
 ## Running Tests
 
-The backend includes unit and integration tests. Run them from `apps/backend/`:
+The backend includes unit and integration tests using **xUnit**. Run them from `apps/backend/`:
 
 ### Unit Tests
 
+All unit tests run without Docker services:
+
 ```powershell
-cd tests\Condo.Modules.Property.Tests.Unit
+# Run all unit tests
 dotnet test
+
+# Run specific test project
+dotnet test tests/Condo.Modules.Property.Tests.Unit/Condo.Modules.Property.Tests.Unit.csproj
+
+# Run with verbose output
+dotnet test -v normal
+
+# Generate code coverage report
+dotnet test /p:CollectCoverage=true /p:CoverageFormat=opencover
 ```
 
-Or run all unit tests at once:
-
-```powershell
-dotnet test
+Test output example (successful):
+```
+[xUnit.net] Discovered: Condo.Modules.Property.Tests.Unit
+[xUnit.net] Starting: Condo.Modules.Property.Tests.Unit
+[xUnit.net] Finished: Condo.Modules.Property.Tests.Unit
+  Passed Condo.Modules.Property.Tests.Unit.BuildingTests.Create_building_should_set_initial_state [1 s]
+Passed: 1   Failed: 0   Error(s): 0
 ```
 
 ### Integration Tests
 
-Integration tests require Docker services (Postgres, Redis) to be running:
+Integration tests require Docker services (Postgres, Redis) to be running. They test the full API with real database:
 
 ```powershell
-# ensure docker-compose is up (from monorepo root)
+# 1. Start Docker services from monorepo root
 cd C:\Users\ArisTzedakis\source\repos\CondosHub
 docker-compose up -d
 
-# run integration tests from backend
+# 2. Apply migrations (if not already done)
 cd apps\backend
-dotnet test Condo.Api.Tests.Integration
-```
+dotnet ef database update \
+    --project src/Modules/Property/Condo.Modules.Property.Persistence \
+    --startup-project src/Api/Condo.Api
 
-Or run a specific integration test project:
+# 3. Run integration tests
+dotnet test tests/Condo.Api.Tests.Integration/Condo.Api.Tests.Integration.csproj
 
-```powershell
+# Or from the integration test directory:
 cd tests\Condo.Api.Tests.Integration
 dotnet test
 ```
 
 ### Test Structure
 
-- **Unit Tests**: `tests/Condo.Modules.*.Tests.Unit/` – test domain logic, application handlers, etc. in isolation (no DB/external services required).
-- **Integration Tests**: `tests/Condo.Api.Tests.Integration/` – test full API endpoints and workflows with real database and services.
+- **Unit Tests**: `tests/Condo.Modules.*.Tests.Unit/` – test domain logic, application handlers, and business rules in isolation (no external dependencies).
+  - Example: `tests/Condo.Modules.Property.Tests.Unit/BuildingTests.cs`
+  - Run: `dotnet test` (all) or target specific project
 
-### Test Commands
+- **Integration Tests**: `tests/Condo.Api.Tests.Integration/` – test full API endpoints with real database and cached services.
+  - Requires Docker services running
+  - Tests hit real Postgres database at `localhost:5432`
+  - Tests use Redis cache at `localhost:6379`
+  - Run: `dotnet test` after docker-compose up
 
-```powershell
-# Run all tests
-dotnet test
+### Troubleshooting Tests
 
-# Run specific test project
-dotnet test tests\Condo.Modules.Property.Tests.Unit\Condo.Modules.Property.Tests.Unit.csproj
-
-# Run with verbose output
-dotnet test -v normal
-
-# Run and generate code coverage report
-dotnet test /p:CollectCoverage=true
+| Issue | Solution |
+|-------|----------|
+| Tests not discovered | Ensure `[Fact]` attribute decorates test methods; check csproj for xunit package references |
+| Integration tests fail to connect | Run `docker-compose up -d` from monorepo root; verify `docker ps` shows `condo-postgres` and `condo-redis` |
+| Database schema errors | Apply migrations: `dotnet ef database update --project <persistence-project>` |
+| Port conflicts | Edit `docker-compose.yml` to use different ports; update `appsettings.Development.json` connection strings accordingly |
 ```
 
 ---
