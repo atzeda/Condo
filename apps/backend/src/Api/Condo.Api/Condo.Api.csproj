@@ -16,6 +16,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\BuildingBlocks\Condo.BuildingBlocks.Authentication\Condo.BuildingBlocks.Authentication.csproj" />
+		<ProjectReference Include="..\..\BuildingBlocks\Condo.BuildingBlocks.Hosting\Condo.BuildingBlocks.Hosting.csproj" />
 		<ProjectReference Include="..\..\BuildingBlocks\Condo.BuildingBlocks.Infrastructure\Condo.BuildingBlocks.Infrastructure.csproj" />
 		<ProjectReference Include="..\..\BuildingBlocks\Condo.BuildingBlocks.Observability\Condo.BuildingBlocks.Observability.csproj" />
 		<ProjectReference Include="..\..\Modules\Property\Condo.Modules.Property.Application\Condo.Modules.Property.Application.csproj" />
@@ -31,6 +32,9 @@
 			<ProjectReference Include="..\..\Modules\Finance\Condo.Modules.Finance.Application\Condo.Modules.Finance.Application.csproj" />
 			<ProjectReference Include="..\..\Modules\Finance\Condo.Modules.Finance.Contracts\Condo.Modules.Finance.Contracts.csproj" />
 			<ProjectReference Include="..\..\Modules\Finance\Condo.Modules.Finance.Persistence\Condo.Modules.Finance.Persistence.csproj" />
+		<ProjectReference Include="..\..\Modules\Orchestration\Condo.Modules.Orchestration.Application\Condo.Modules.Orchestration.Application.csproj" />
+		<ProjectReference Include="..\..\Modules\Orchestration\Condo.Modules.Orchestration.Contracts\Condo.Modules.Orchestration.Contracts.csproj" />
+		<ProjectReference Include="..\..\Modules\Orchestration\Condo.Modules.Orchestration.Infrastructure\Condo.Modules.Orchestration.Infrastructure.csproj" />
 	</ItemGroup>
 
 </Project>

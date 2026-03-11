@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+option csharp_namespace = "Condo.Contracts.Grpc.Property";
+
+package condo.property.v1;
+
+service PropertyReader {
+  rpc GetBuilding (GetBuildingRequest) returns (GetBuildingResponse);
+  rpc ListUnitsByBuilding (ListUnitsByBuildingRequest) returns (ListUnitsByBuildingResponse);
+}
+
+message GetBuildingRequest {
+  string building_id = 1;
+}
+
+message GetBuildingResponse {
+  string building_id = 1;
+  bool exists = 2;
+}
+
+message ListUnitsByBuildingRequest {
+  string building_id = 1;
+}
+
+message ListUnitsByBuildingResponse {
+  repeated PropertyUnit units = 1;
+}
+
+message PropertyUnit {
+  string unit_id = 1;
+  string unit_number = 2;
+  double ownership_share = 3;
+  bool is_closed = 4;
+}

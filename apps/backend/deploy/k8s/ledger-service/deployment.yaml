@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ledger-service
+  template:
+    metadata:
+      labels:
+        app: ledger-service
+    spec:
+      containers:
+        - name: ledger-service
+          image: ghcr.io/threenitas/condo/ledger-service:latest
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 8081
+              name: grpc
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://+:8080;http://+:8081
+            - name: ConnectionStrings__LedgerDatabase
+              valueFrom:
+                secretKeyRef:
+                  name: condo-backend-secrets
+                  key: ledger-database
+            - name: DownstreamServices__ExpenseAllocationServiceBaseUrl
+              value: http://expense-allocation-service
+            - name: DownstreamServices__IdentityServiceBaseUrl
+              value: http://identity-service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: ledger-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+    - name: grpc
+      port: 8081
+      targetPort: 8081

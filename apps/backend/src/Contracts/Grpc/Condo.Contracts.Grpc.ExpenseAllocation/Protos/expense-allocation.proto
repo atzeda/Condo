@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+option csharp_namespace = "Condo.Contracts.Grpc.ExpenseAllocation";
+
+package condo.expenseallocation.v1;
+
+service ExpenseAllocationReader {
+  rpc GetExpense (GetExpenseRequest) returns (GetExpenseResponse);
+  rpc ListAllocationsByExpense (ListAllocationsByExpenseRequest) returns (ListAllocationsByExpenseResponse);
+}
+
+message GetExpenseRequest {
+  string expense_id = 1;
+}
+
+message GetExpenseResponse {
+  string expense_id = 1;
+  string building_id = 2;
+  string title = 3;
+  double amount = 4;
+  string category = 5;
+  string created_at_utc = 6;
+}
+
+message ListAllocationsByExpenseRequest {
+  string expense_id = 1;
+}
+
+message ListAllocationsByExpenseResponse {
+  repeated ExpenseAllocation allocations = 1;
+}
+
+message ExpenseAllocation {
+  string unit_id = 1;
+  string unit_number = 2;
+  double allocated_amount = 3;
+}

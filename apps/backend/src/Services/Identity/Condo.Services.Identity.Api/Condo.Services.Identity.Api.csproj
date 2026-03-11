@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <ProjectReference Include="../../../BuildingBlocks/Condo.BuildingBlocks.Hosting/Condo.BuildingBlocks.Hosting.csproj" />
+    <ProjectReference Include="../../../Modules/Identity/Condo.Modules.Identity.Application/Condo.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="../../../Modules/Identity/Condo.Modules.Identity.Infrastructure/Condo.Modules.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="../../../Modules/Identity/Condo.Modules.Identity.Persistence/Condo.Modules.Identity.Persistence.csproj" />
+    <ProjectReference Include="../../../Contracts/Grpc/Condo.Contracts.Grpc.Identity/Condo.Contracts.Grpc.Identity.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option csharp_namespace = "Condo.Contracts.Grpc.BillingOrchestration";
+
+package condo.billingorchestration.v1;
+
+service BillingWorkflow {
+  rpc RunExpenseBillingWorkflow (RunExpenseBillingWorkflowRequest) returns (RunExpenseBillingWorkflowResponse);
+}
+
+message RunExpenseBillingWorkflowRequest {
+  string building_id = 1;
+  string expense_id = 2;
+}
+
+message RunExpenseBillingWorkflowResponse {
+  string workflow_id = 1;
+  string status = 2;
+}

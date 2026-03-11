@@ -1,38 +1,32 @@
-using Condo.Modules.ExpenseAllocation.Application.Abstractions;
 using Condo.Modules.Finance.Application.Abstractions;
 using Condo.Modules.Finance.Contracts.Liabilities;
 using Condo.Modules.Finance.Domain.Ledger;
 using Condo.Modules.Finance.Domain.Liabilities;
-using Condo.Modules.Identity.Application.Abstractions.Repositories;
-using Condo.Modules.Identity.Domain.Memberships;
 
 namespace Condo.Modules.Finance.Application.Liabilities;
 
 public sealed class GenerateLiabilitiesFromExpenseHandler
 {
-    private readonly IExpenseRepository _expenseRepository;
-    private readonly IExpenseAllocationRepository _expenseAllocationRepository;
-    private readonly IUnitAssignmentRepository _unitAssignmentRepository;
+    private readonly IExpenseAllocationReadService _expenseAllocationReadService;
+    private readonly IUnitAssignmentReadService _unitAssignmentReadService;
     private readonly ILiabilityRepository _liabilityRepository;
     private readonly ILedgerEntryRepository _ledgerEntryRepository;
 
     public GenerateLiabilitiesFromExpenseHandler(
-        IExpenseRepository expenseRepository,
-        IExpenseAllocationRepository expenseAllocationRepository,
-        IUnitAssignmentRepository unitAssignmentRepository,
+        IExpenseAllocationReadService expenseAllocationReadService,
+        IUnitAssignmentReadService unitAssignmentReadService,
         ILiabilityRepository liabilityRepository,
         ILedgerEntryRepository ledgerEntryRepository)
     {
-        _expenseRepository = expenseRepository;
-        _expenseAllocationRepository = expenseAllocationRepository;
-        _unitAssignmentRepository = unitAssignmentRepository;
+        _expenseAllocationReadService = expenseAllocationReadService;
+        _unitAssignmentReadService = unitAssignmentReadService;
         _liabilityRepository = liabilityRepository;
         _ledgerEntryRepository = ledgerEntryRepository;
     }
 
     public async Task<GenerateLiabilitiesResponse?> Handle(Guid buildingId, Guid expenseId, CancellationToken cancellationToken)
     {
-        var expense = await _expenseRepository.GetByIdAsync(expenseId, cancellationToken);
+        var expense = await _expenseAllocationReadService.GetExpenseByIdAsync(expenseId, cancellationToken);
         if (expense is null || expense.BuildingId != buildingId)
         {
             return null;
@@ -44,7 +38,7 @@ public sealed class GenerateLiabilitiesFromExpenseHandler
             return new GenerateLiabilitiesResponse(expenseId, existing.Count, existing.Sum(x => x.OriginalAmount), existing.Min(x => x.DueDateUtc));
         }
 
-        var allocations = await _expenseAllocationRepository.ListByExpenseIdAsync(expenseId, cancellationToken);
+        var allocations = await _expenseAllocationReadService.ListAllocationsByExpenseIdAsync(expenseId, cancellationToken);
         if (allocations.Count == 0)
         {
             return null;
@@ -56,9 +50,9 @@ public sealed class GenerateLiabilitiesFromExpenseHandler
 
         foreach (var allocation in allocations)
         {
-            var assignments = await _unitAssignmentRepository.ListByUnitIdAsync(allocation.UnitId, cancellationToken);
-            var tenant = assignments.FirstOrDefault(x => string.Equals(x.Role, BuildingRole.Tenant.ToString(), StringComparison.OrdinalIgnoreCase));
-            var owner = assignments.FirstOrDefault(x => string.Equals(x.Role, BuildingRole.Owner.ToString(), StringComparison.OrdinalIgnoreCase));
+            var assignments = await _unitAssignmentReadService.ListByUnitIdAsync(allocation.UnitId, cancellationToken);
+            var tenant = assignments.FirstOrDefault(x => x.Role == UnitAssignmentRole.Tenant);
+            var owner = assignments.FirstOrDefault(x => x.Role == UnitAssignmentRole.Owner);
 
             Guid? userId = null;
             LiabilityChargeTarget chargeTarget = LiabilityChargeTarget.Unassigned;

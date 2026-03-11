@@ -9,6 +9,29 @@ namespace Condo.Modules.ExpenseAllocation.Infrastructure.Controllers;
 [Route("api/v1/buildings/{buildingId:guid}/expenses")]
 public sealed class ExpensesController : ControllerBase
 {
+    [HttpGet("/api/v1/expenses/{expenseId:guid}")]
+    [ProducesResponseType(typeof(ExpenseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(
+        Guid expenseId,
+        [FromServices] GetExpenseByIdHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var expense = await handler.Handle(expenseId, cancellationToken);
+        return expense is null ? NotFound() : Ok(expense);
+    }
+
+    [HttpGet("/api/v1/expenses/{expenseId:guid}/allocations")]
+    [ProducesResponseType(typeof(IReadOnlyList<ExpenseAllocationRecordDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListAllocationsByExpense(
+        Guid expenseId,
+        [FromServices] ListExpenseAllocationsByExpenseHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var allocations = await handler.Handle(expenseId, cancellationToken);
+        return Ok(allocations);
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(ExpenseDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Create(
@@ -17,8 +40,15 @@ public sealed class ExpensesController : ControllerBase
         [FromServices] CreateExpenseHandler handler,
         CancellationToken cancellationToken)
     {
-        var expense = await handler.Handle(buildingId, request.Title, request.Amount, request.Category, cancellationToken);
-        return Ok(expense);
+        try
+        {
+            var expense = await handler.Handle(buildingId, request.Title, request.Amount, request.Category, cancellationToken);
+            return Ok(expense);
+        }
+        catch (InvalidOperationException exception)
+        {
+            return NotFound(new { error = exception.Message });
+        }
     }
 
     [HttpGet]

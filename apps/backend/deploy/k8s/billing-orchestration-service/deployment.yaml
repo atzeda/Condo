@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-orchestration-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billing-orchestration-service
+  template:
+    metadata:
+      labels:
+        app: billing-orchestration-service
+    spec:
+      containers:
+        - name: billing-orchestration-service
+          image: ghcr.io/threenitas/condo/billing-orchestration-service:latest
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 8081
+              name: grpc
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://+:8080;http://+:8081
+            - name: ConnectionStrings__BillingOrchestrationDatabase
+              valueFrom:
+                secretKeyRef:
+                  name: condo-backend-secrets
+                  key: billing-orchestration-database
+            - name: DownstreamServices__ExpenseAllocationServiceBaseUrl
+              value: http://expense-allocation-service
+            - name: DownstreamServices__LedgerServiceBaseUrl
+              value: http://ledger-service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-orchestration-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: billing-orchestration-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+    - name: grpc
+      port: 8081
+      targetPort: 8081

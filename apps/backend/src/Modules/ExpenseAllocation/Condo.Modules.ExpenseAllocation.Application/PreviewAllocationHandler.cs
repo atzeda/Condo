@@ -1,15 +1,15 @@
-using Condo.Modules.Property.Application.Abstractions;
+using Condo.Modules.ExpenseAllocation.Application.Abstractions;
 using Condo.Modules.ExpenseAllocation.Contracts;
 
 namespace Condo.Modules.ExpenseAllocation.Application;
 
 public sealed class PreviewAllocationHandler
 {
-    private readonly IPropertyUnitRepository _propertyUnitRepository;
+    private readonly IPropertyReadService _propertyReadService;
 
-    public PreviewAllocationHandler(IPropertyUnitRepository propertyUnitRepository)
+    public PreviewAllocationHandler(IPropertyReadService propertyReadService)
     {
-        _propertyUnitRepository = propertyUnitRepository;
+        _propertyReadService = propertyReadService;
     }
 
     public async Task<IReadOnlyList<ExpenseAllocationPreviewItemDto>> Handle(Guid buildingId, decimal amount, CancellationToken cancellationToken)
@@ -19,7 +19,7 @@ public sealed class PreviewAllocationHandler
             return Array.Empty<ExpenseAllocationPreviewItemDto>();
         }
 
-        var units = await _propertyUnitRepository.ListByBuildingIdAsync(buildingId, cancellationToken);
+        var units = await _propertyReadService.ListPropertyUnitsByBuildingIdAsync(buildingId, cancellationToken);
         var activeUnits = units.Where(x => !x.IsClosed).OrderBy(x => x.UnitNumber).ToList();
         if (activeUnits.Count == 0)
         {

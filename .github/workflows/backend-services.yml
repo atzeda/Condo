@@ -1,0 +1,131 @@
+name: backend-services
+
+on:
+  push:
+    paths:
+      - "apps/backend/**"
+      - ".github/workflows/backend-services.yml"
+  pull_request:
+    paths:
+      - "apps/backend/**"
+      - ".github/workflows/backend-services.yml"
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      shared: ${{ steps.filter.outputs.shared }}
+      property: ${{ steps.filter.outputs.property }}
+      identity: ${{ steps.filter.outputs.identity }}
+      expense_allocation: ${{ steps.filter.outputs.expense_allocation }}
+      ledger: ${{ steps.filter.outputs.ledger }}
+      orchestration: ${{ steps.filter.outputs.orchestration }}
+      tests: ${{ steps.filter.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            shared:
+              - "apps/backend/Condo.sln"
+              - "apps/backend/Directory.Build.props"
+              - "apps/backend/Directory.Packages.props"
+              - "apps/backend/src/Api/**"
+              - "apps/backend/src/BuildingBlocks/**"
+              - "apps/backend/src/Contracts/**"
+              - "apps/backend/deploy/**"
+            property:
+              - "apps/backend/src/Modules/Property/**"
+              - "apps/backend/src/Services/Property/**"
+            identity:
+              - "apps/backend/src/Modules/Identity/**"
+              - "apps/backend/src/Services/Identity/**"
+            expense_allocation:
+              - "apps/backend/src/Modules/ExpenseAllocation/**"
+              - "apps/backend/src/Services/ExpenseAllocation/**"
+            ledger:
+              - "apps/backend/src/Modules/Finance/**"
+              - "apps/backend/src/Services/Ledger/**"
+            orchestration:
+              - "apps/backend/src/Modules/Orchestration/**"
+              - "apps/backend/src/Services/BillingOrchestration/**"
+            tests:
+              - "apps/backend/tests/**"
+
+  architecture-tests:
+    needs: changes
+    if: ${{ needs.changes.outputs.shared == 'true' || needs.changes.outputs.tests == 'true' || needs.changes.outputs.property == 'true' || needs.changes.outputs.identity == 'true' || needs.changes.outputs.expense_allocation == 'true' || needs.changes.outputs.ledger == 'true' || needs.changes.outputs.orchestration == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet restore apps/backend/Condo.sln
+      - run: dotnet test apps/backend/tests/Condo.Architecture.Tests/Condo.Architecture.Tests.csproj --no-restore --configuration Release
+
+  property-service:
+    needs: changes
+    if: ${{ needs.changes.outputs.shared == 'true' || needs.changes.outputs.property == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet restore apps/backend/src/Services/Property/Condo.Services.Property.Api/Condo.Services.Property.Api.csproj
+      - run: dotnet build apps/backend/src/Services/Property/Condo.Services.Property.Api/Condo.Services.Property.Api.csproj --no-restore --configuration Release
+      - run: docker build -f apps/backend/src/Services/Property/Condo.Services.Property.Api/Dockerfile -t condo/property-service:${{ github.sha }} .
+
+  identity-service:
+    needs: changes
+    if: ${{ needs.changes.outputs.shared == 'true' || needs.changes.outputs.identity == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet restore apps/backend/src/Services/Identity/Condo.Services.Identity.Api/Condo.Services.Identity.Api.csproj
+      - run: dotnet build apps/backend/src/Services/Identity/Condo.Services.Identity.Api/Condo.Services.Identity.Api.csproj --no-restore --configuration Release
+      - run: docker build -f apps/backend/src/Services/Identity/Condo.Services.Identity.Api/Dockerfile -t condo/identity-service:${{ github.sha }} .
+
+  expense-allocation-service:
+    needs: changes
+    if: ${{ needs.changes.outputs.shared == 'true' || needs.changes.outputs.expense_allocation == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet restore apps/backend/src/Services/ExpenseAllocation/Condo.Services.ExpenseAllocation.Api/Condo.Services.ExpenseAllocation.Api.csproj
+      - run: dotnet build apps/backend/src/Services/ExpenseAllocation/Condo.Services.ExpenseAllocation.Api/Condo.Services.ExpenseAllocation.Api.csproj --no-restore --configuration Release
+      - run: docker build -f apps/backend/src/Services/ExpenseAllocation/Condo.Services.ExpenseAllocation.Api/Dockerfile -t condo/expense-allocation-service:${{ github.sha }} .
+
+  ledger-service:
+    needs: changes
+    if: ${{ needs.changes.outputs.shared == 'true' || needs.changes.outputs.ledger == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet restore apps/backend/src/Services/Ledger/Condo.Services.Ledger.Api/Condo.Services.Ledger.Api.csproj
+      - run: dotnet build apps/backend/src/Services/Ledger/Condo.Services.Ledger.Api/Condo.Services.Ledger.Api.csproj --no-restore --configuration Release
+      - run: docker build -f apps/backend/src/Services/Ledger/Condo.Services.Ledger.Api/Dockerfile -t condo/ledger-service:${{ github.sha }} .
+
+  billing-orchestration-service:
+    needs: changes
+    if: ${{ needs.changes.outputs.shared == 'true' || needs.changes.outputs.orchestration == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet restore apps/backend/src/Services/BillingOrchestration/Condo.Services.BillingOrchestration.Api/Condo.Services.BillingOrchestration.Api.csproj
+      - run: dotnet build apps/backend/src/Services/BillingOrchestration/Condo.Services.BillingOrchestration.Api/Condo.Services.BillingOrchestration.Api.csproj --no-restore --configuration Release
+      - run: docker build -f apps/backend/src/Services/BillingOrchestration/Condo.Services.BillingOrchestration.Api/Dockerfile -t condo/billing-orchestration-service:${{ github.sha }} .

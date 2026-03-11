@@ -1,33 +1,21 @@
 using Condo.Api.Configuration;
+using Condo.BuildingBlocks.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
-    .AddApi()
-    .AddCondoAuthentication(builder.Configuration)
+    .AddServiceHost(builder.Configuration)
     .AddPropertyModule(builder.Configuration)
     .AddIdentityModule(builder.Configuration)
-    .AddExpenseAllocationModule()
-    .AddFinanceModule();
+    .AddExpenseAllocationModule(builder.Configuration)
+    .AddFinanceModule(builder.Configuration)
+    .AddOrchestrationModule()
+    .AddMonolithServiceGateways();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseExceptionHandler();
-app.UseStatusCodePages();
-
-app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.MapControllers();
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.UseServiceHost();
 
 app.Run();
 
-public partial class Program;
+public partial class Program { }

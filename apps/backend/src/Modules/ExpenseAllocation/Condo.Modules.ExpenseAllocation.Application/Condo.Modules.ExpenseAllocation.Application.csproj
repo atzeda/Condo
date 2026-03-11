@@ -10,7 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="../Condo.Modules.ExpenseAllocation.Domain/Condo.Modules.ExpenseAllocation.Domain.csproj" />
     <ProjectReference Include="../Condo.Modules.ExpenseAllocation.Contracts/Condo.Modules.ExpenseAllocation.Contracts.csproj" />
-    <ProjectReference Include="../../Property/Condo.Modules.Property.Application/Condo.Modules.Property.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="DependencyInjection\" />

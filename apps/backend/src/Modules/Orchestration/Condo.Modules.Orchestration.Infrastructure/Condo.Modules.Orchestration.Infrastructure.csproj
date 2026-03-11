@@ -2,5 +2,6 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Condo.Modules.Orchestration.Application/Condo.Modules.Orchestration.Application.csproj" />
+    <ProjectReference Include="../Condo.Modules.Orchestration.Contracts/Condo.Modules.Orchestration.Contracts.csproj" />
   </ItemGroup>
 </Project>

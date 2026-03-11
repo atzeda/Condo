@@ -8,6 +8,8 @@ using Condo.Modules.Finance.Persistence;
 using Condo.Modules.Identity.Application;
 using Condo.Modules.Identity.Infrastructure;
 using Condo.Modules.Identity.Persistence;
+using Condo.Modules.Orchestration.Application;
+using Condo.Modules.Orchestration.Infrastructure;
 using Condo.Modules.Property.Application;
 using Condo.Modules.Property.Infrastructure;
 using Condo.Modules.Property.Persistence;
@@ -56,19 +58,26 @@ public static class ApiServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddExpenseAllocationModule(this IServiceCollection services)
+    public static IServiceCollection AddExpenseAllocationModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddExpenseAllocationApplication();
-        services.AddExpenseAllocationPersistence();
+        services.AddExpenseAllocationPersistence(configuration);
         services.AddExpenseAllocationInfrastructure();
         return services;
     }
 
-    public static IServiceCollection AddFinanceModule(this IServiceCollection services)
+    public static IServiceCollection AddFinanceModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddFinanceApplication();
-        services.AddFinancePersistence();
+        services.AddFinancePersistence(configuration);
         services.AddFinanceInfrastructure();
+        return services;
+    }
+
+    public static IServiceCollection AddOrchestrationModule(this IServiceCollection services)
+    {
+        services.AddOrchestrationApplication();
+        services.AddOrchestrationInfrastructure();
         return services;
     }
 }

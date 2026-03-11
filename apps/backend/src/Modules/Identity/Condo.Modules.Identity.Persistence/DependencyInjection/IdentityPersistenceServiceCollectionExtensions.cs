@@ -12,7 +12,6 @@ public static class IdentityPersistenceServiceCollectionExtensions
     public static IServiceCollection AddIdentityPersistence(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("IdentityDatabase")
-                               ?? configuration.GetConnectionString("PropertyDatabase")
                                ?? throw new InvalidOperationException("Connection string 'IdentityDatabase' was not found.");
 
         services.AddDbContext<IdentityDbContext>(options =>

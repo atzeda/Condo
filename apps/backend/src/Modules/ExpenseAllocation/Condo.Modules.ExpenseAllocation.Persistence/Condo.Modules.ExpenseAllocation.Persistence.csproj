@@ -6,12 +6,16 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Condo.Modules.ExpenseAllocation.Domain/Condo.Modules.ExpenseAllocation.Domain.csproj" />
     <ProjectReference Include="../Condo.Modules.ExpenseAllocation.Application/Condo.Modules.ExpenseAllocation.Application.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="DependencyInjection\" />
+    <ProjectReference Include="../../../BuildingBlocks/Condo.BuildingBlocks.Persistence/Condo.BuildingBlocks.Persistence.csproj" />
   </ItemGroup>
 </Project>

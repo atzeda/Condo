@@ -22,7 +22,6 @@ public sealed class IdentityDbContextFactory : IDesignTimeDbContextFactory<Ident
             .Build();
 
         var connectionString = configuration.GetConnectionString("IdentityDatabase")
-                               ?? configuration.GetConnectionString("PropertyDatabase")
                                ?? throw new InvalidOperationException("Connection string 'IdentityDatabase' was not found.");
 
         var optionsBuilder = new DbContextOptionsBuilder<IdentityDbContext>();

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option csharp_namespace = "Condo.Contracts.Grpc.Identity";
+
+package condo.identity.v1;
+
+service AssignmentReader {
+  rpc ListUnitAssignments (ListUnitAssignmentsRequest) returns (ListUnitAssignmentsResponse);
+}
+
+message ListUnitAssignmentsRequest {
+  string unit_id = 1;
+}
+
+message ListUnitAssignmentsResponse {
+  repeated UnitAssignment assignments = 1;
+}
+
+message UnitAssignment {
+  string user_id = 1;
+  string role = 2;
+}
