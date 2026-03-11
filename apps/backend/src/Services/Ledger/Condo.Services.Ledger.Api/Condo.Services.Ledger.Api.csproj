@@ -15,5 +15,7 @@
     <ProjectReference Include="../../../Modules/Finance/Condo.Modules.Finance.Infrastructure/Condo.Modules.Finance.Infrastructure.csproj" />
     <ProjectReference Include="../../../Modules/Finance/Condo.Modules.Finance.Persistence/Condo.Modules.Finance.Persistence.csproj" />
     <ProjectReference Include="../../../Contracts/Grpc/Condo.Contracts.Grpc.Ledger/Condo.Contracts.Grpc.Ledger.csproj" />
+    <ProjectReference Include="../../../Contracts/Grpc/Condo.Contracts.Grpc.ExpenseAllocation/Condo.Contracts.Grpc.ExpenseAllocation.csproj" />
+    <ProjectReference Include="../../../Contracts/Grpc/Condo.Contracts.Grpc.Identity/Condo.Contracts.Grpc.Identity.csproj" />
   </ItemGroup>
 </Project>

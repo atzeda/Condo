@@ -21,17 +21,19 @@ spec:
             - containerPort: 8081
               name: grpc
           env:
-            - name: ASPNETCORE_URLS
-              value: http://+:8080;http://+:8081
+            - name: ServiceEndpoints__HttpPort
+              value: "8080"
+            - name: ServiceEndpoints__GrpcPort
+              value: "8081"
             - name: ConnectionStrings__BillingOrchestrationDatabase
               valueFrom:
                 secretKeyRef:
                   name: condo-backend-secrets
                   key: billing-orchestration-database
-            - name: DownstreamServices__ExpenseAllocationServiceBaseUrl
-              value: http://expense-allocation-service
-            - name: DownstreamServices__LedgerServiceBaseUrl
-              value: http://ledger-service
+            - name: DownstreamServices__ExpenseAllocationServiceGrpcBaseUrl
+              value: http://expense-allocation-service:8081
+            - name: DownstreamServices__LedgerServiceGrpcBaseUrl
+              value: http://ledger-service:8081
 ---
 apiVersion: v1
 kind: Service

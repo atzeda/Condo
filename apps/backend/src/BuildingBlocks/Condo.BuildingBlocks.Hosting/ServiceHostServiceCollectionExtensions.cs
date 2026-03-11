@@ -10,6 +10,7 @@ public static class ServiceHostServiceCollectionExtensions
     public static IServiceCollection AddServiceHost(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddControllers();
+        services.AddGrpc();
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
         services.AddProblemDetails();

@@ -16,7 +16,7 @@ The backend now has two runtime shapes:
 
 The repository is still a monorepo. Shared code stays under `BuildingBlocks`, module code stays under `Modules`, and each deployable service has its own API host under `Services`.
 
-Important: gRPC contract projects are already present under `apps/backend/src/Contracts/Grpc`, but the current local runtime wiring between service hosts uses HTTP-based service clients. The gRPC contracts are scaffolded for the next transport step.
+Important: the split-service runtime now uses gRPC for all internal service-to-service calls. Public client access remains HTTP/REST on the `510x` ports, while internal gRPC traffic uses the `610x` ports.
 
 ## Prerequisites
 
@@ -147,11 +147,17 @@ docker compose up -d
 
 Run each service in its own terminal from the repository root.
 
+Each service now listens on two ports:
+
+- HTTP/REST: `5101` to `5105`
+- gRPC: `6101` to `6105`
+
+You do not need `ASPNETCORE_URLS` for local development anymore because the split hosts bind their HTTP and gRPC ports from `ServiceEndpoints` in `appsettings.json`.
+
 ### Terminal 1: PropertyService
 
 ```sh
 ASPNETCORE_ENVIRONMENT=Development \
-ASPNETCORE_URLS=http://localhost:5101 \
 dotnet run --project apps/backend/src/Services/Property/Condo.Services.Property.Api/Condo.Services.Property.Api.csproj
 ```
 
@@ -159,7 +165,6 @@ dotnet run --project apps/backend/src/Services/Property/Condo.Services.Property.
 
 ```sh
 ASPNETCORE_ENVIRONMENT=Development \
-ASPNETCORE_URLS=http://localhost:5102 \
 dotnet run --project apps/backend/src/Services/Identity/Condo.Services.Identity.Api/Condo.Services.Identity.Api.csproj
 ```
 
@@ -167,7 +172,6 @@ dotnet run --project apps/backend/src/Services/Identity/Condo.Services.Identity.
 
 ```sh
 ASPNETCORE_ENVIRONMENT=Development \
-ASPNETCORE_URLS=http://localhost:5103 \
 dotnet run --project apps/backend/src/Services/ExpenseAllocation/Condo.Services.ExpenseAllocation.Api/Condo.Services.ExpenseAllocation.Api.csproj
 ```
 
@@ -175,7 +179,6 @@ dotnet run --project apps/backend/src/Services/ExpenseAllocation/Condo.Services.
 
 ```sh
 ASPNETCORE_ENVIRONMENT=Development \
-ASPNETCORE_URLS=http://localhost:5104 \
 dotnet run --project apps/backend/src/Services/Ledger/Condo.Services.Ledger.Api/Condo.Services.Ledger.Api.csproj
 ```
 
@@ -183,17 +186,22 @@ dotnet run --project apps/backend/src/Services/Ledger/Condo.Services.Ledger.Api/
 
 ```sh
 ASPNETCORE_ENVIRONMENT=Development \
-ASPNETCORE_URLS=http://localhost:5105 \
 dotnet run --project apps/backend/src/Services/BillingOrchestration/Condo.Services.BillingOrchestration.Api/Condo.Services.BillingOrchestration.Api.csproj
 ```
 
-Default downstream service URLs are already set in the split-service `appsettings.json` files for those local ports:
+Default downstream gRPC URLs are already set in the split-service `appsettings.json` files:
 
-- ExpenseAllocation -> Property: `http://localhost:5101`
-- Ledger -> ExpenseAllocation: `http://localhost:5103`
-- Ledger -> Identity: `http://localhost:5102`
-- BillingOrchestration -> ExpenseAllocation: `http://localhost:5103`
-- BillingOrchestration -> Ledger: `http://localhost:5104`
+- ExpenseAllocation -> Property: `http://localhost:6101`
+- Ledger -> ExpenseAllocation: `http://localhost:6103`
+- Ledger -> Identity: `http://localhost:6102`
+- BillingOrchestration -> ExpenseAllocation: `http://localhost:6103`
+- BillingOrchestration -> Ledger: `http://localhost:6104`
+
+If you need to override ports locally, use configuration overrides such as:
+
+```sh
+ServiceEndpoints__HttpPort=5201 ServiceEndpoints__GrpcPort=6201 dotnet run --project ...
+```
 
 ## Development Authentication
 
@@ -221,6 +229,16 @@ curl http://localhost:5102/
 curl http://localhost:5103/
 curl http://localhost:5104/
 curl http://localhost:5105/
+```
+
+Optional internal port checks:
+
+```sh
+nc -z localhost 6101
+nc -z localhost 6102
+nc -z localhost 6103
+nc -z localhost 6104
+nc -z localhost 6105
 ```
 
 ## Communication Verification
@@ -325,7 +343,7 @@ curl -s http://localhost:5104/api/v1/units/$UNIT_A_ID/liabilities | jq
 curl -s http://localhost:5104/api/v1/units/$UNIT_A_ID/ledger | jq
 ```
 
-If these calls succeed, the split hosts are up, the service-to-service communication path is working, and the local create -> allocate -> bill -> pay flow is healthy end to end.
+If these calls succeed, the split hosts are up, the gRPC service-to-service communication path is working, and the local create -> allocate -> bill -> pay flow is healthy end to end.
 
 ## Transitional Monolith
 
@@ -392,6 +410,11 @@ Check these service dependencies first:
 - `LedgerService` needs `ExpenseAllocationService` and `IdentityService`
 - `BillingOrchestrationService` needs `ExpenseAllocationService` and `LedgerService`
 
+Check both port sets:
+
+- public HTTP ports `5101` to `5105`
+- internal gRPC ports `6101` to `6105`
+
 ### Swagger
 
 Each service exposes Swagger in development:
@@ -404,4 +427,4 @@ Each service exposes Swagger in development:
 
 ### Current transport note
 
-The service contracts under `apps/backend/src/Contracts/Grpc` define the intended internal gRPC surface. The current local runtime adapters use HTTP between services so the split hosts can be run now without waiting on the full gRPC transport layer.
+The service contracts under `apps/backend/src/Contracts/Grpc` are now active runtime contracts. Internal service-to-service communication uses gRPC on the `610x` ports, while external and manual development flows still use HTTP/REST on the `510x` ports.
